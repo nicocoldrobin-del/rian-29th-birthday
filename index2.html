@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rian's 29th Dino Taste Compass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FFF8EA;
+      --ink: #19182B;
+      --ink-soft: #4A4668;
+      --dino-mint: #25C485;
+      --sunny-amber: #FFC107;
+      --coral-pop: #FF5D6C;
+      --sky-blue: #3B82F6;
+      --berry-pink: #FF70B8;
+      --lilac-pop: #9B5DE5;
+      --card-white: #FFFFFF;
+      --border-thick: 3px solid #19182B;
+      --shadow-hard: 5px 5px 0px #19182B;
+      --shadow-hard-sm: 3px 3px 0px #19182B;
+      --shadow-hard-lg: 8px 8px 0px #19182B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(37, 196, 133, 0.24) 0, transparent 22%),
+        radial-gradient(circle at 88% 16%, rgba(255, 193, 7, 0.34) 0, transparent 24%),
+        radial-gradient(circle at 82% 86%, rgba(255, 93, 108, 0.22) 0, transparent 26%),
+        radial-gradient(circle at 18% 84%, rgba(59, 130, 246, 0.22) 0, transparent 24%);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 20px 16px 68px;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Compass HUD */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-white);
+      border: var(--border-thick);
+      box-shadow: var(--shadow-hard-sm);
+      border-radius: 999px;
+      padding: 8px 14px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .hud-brand {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      background: var(--sunny-amber);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .hud-steps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: #E5E7EB;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .step-dot.active {
+      background: var(--coral-pop);
+      transform: scale(1.22);
+    }
+
+    .step-dot.done {
+      background: var(--dino-mint);
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      animation: screenFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes screenFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Badges & Typography */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-amber { background: var(--sunny-amber); }
+    .badge-mint { background: var(--dino-mint); color: #fff; }
+    .badge-coral { background: var(--coral-pop); color: #fff; }
+    .badge-sky { background: var(--sky-blue); color: #fff; }
+    .badge-pink { background: var(--berry-pink); }
+    .badge-lilac { background: var(--lilac-pop); color: #fff; }
+
+    h1, h2, h3 {
+      font-family: 'Fredoka', sans-serif;
+      line-height: 1.15;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 5.5vw, 2.95rem);
+      font-weight: 700;
+      margin-top: 14px;
+    }
+
+    h2 {
+      font-size: clamp(1.55rem, 4.2vw, 2.15rem);
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .lead {
+      font-size: 1rem;
+      color: var(--ink-soft);
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      border: var(--border-thick);
+      box-shadow: var(--shadow-hard);
+      border-radius: 16px;
+      padding: 13px 22px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-1px, -2px);
+      box-shadow: 6px 7px 0 var(--ink);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: var(--shadow-hard-sm);
+    }
+
+    .btn-coral { background: var(--coral-pop); color: #fff; }
+    .btn-amber { background: var(--sunny-amber); color: var(--ink); }
+    .btn-sky { background: var(--sky-blue); color: #fff; }
+    .btn-mint { background: var(--dino-mint); color: #fff; }
+    .btn-ghost { background: var(--card-white); color: var(--ink); }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow-hard-sm);
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: var(--card-white);
+      border: var(--border-thick);
+      box-shadow: var(--shadow-hard-lg);
+      border-radius: 28px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    .hero-stickers {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .compass-dial-preview {
+      margin: 20px auto 0;
+      max-width: 520px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .dial-chip {
+      background: #FFFDF7;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    /* 5-Stop Timeline */
+    .stop-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .stop-card {
+      background: var(--card-white);
+      border: var(--border-thick);
+      box-shadow: var(--shadow-hard);
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .stop-card:hover { transform: translateY(-2px); }
+
+    .stop-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stop-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .note-drawer {
+      margin-top: 8px;
+      background: #FFFDF5;
+      border: 2px dashed var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      display: none;
+    }
+
+    .note-drawer.open {
+      display: block;
+      animation: screenFadeUp 0.22s ease;
+    }
+
+    /* Section Header & Mood Compass Filter */
+    .section-card {
+      background: var(--card-white);
+      border: var(--border-thick);
+      box-shadow: var(--shadow-hard);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .mood-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 2px dashed #D1D5DB;
+    }
+
+    .mood-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mood-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: #F9FAFB;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .mood-btn:hover { transform: translateY(-1px); }
+
+    .mood-btn.active {
+      background: var(--sunny-amber);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .selection-pill {
+      font-size: 0.86rem;
+      font-weight: 800;
+      background: #FEF9C3;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 7px 12px;
+    }
+
+    /* Option Cards */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .options-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .spot-card {
+      background: var(--card-white);
+      border: var(--border-thick);
+      box-shadow: var(--shadow-hard);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.2s ease;
+    }
+
+    .spot-card.mood-dimmed {
+      opacity: 0.45;
+      transform: scale(0.985);
+    }
+
+    .spot-card.selected {
+      background: #ECFDF5;
+      box-shadow: 0 0 0 4px var(--dino-mint), var(--shadow-hard-lg);
+      transform: translateY(-2px);
+      opacity: 1;
+    }
+
+    .spot-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .spot-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.22rem;
+      font-weight: 700;
+    }
+
+    .dino-stamp {
+      display: none;
+      background: var(--dino-mint);
+      color: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .spot-card.selected .dino-stamp {
+      display: inline-block;
+    }
+
+    .spot-desc {
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .highlight-chip {
+      background: var(--sunny-amber);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .vibe-chip {
+      background: #F3E8FF;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .spot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .mini-link {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      background: #F3F4F6;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-link:hover { background: var(--sunny-amber); }
+
+    .spot-actions {
+      margin-top: 6px;
+    }
+
+    .nav-footer {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Camera Flash / Screenshot Overlay */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #FFFFFF;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 999;
+    }
+
+    .flash-overlay.trigger {
+      animation: cameraFlashAnim 0.88s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes cameraFlashAnim {
+      0% { opacity: 0; }
+      14% { opacity: 0.98; }
+      38% { opacity: 0.25; }
+      55% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    .shutter-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 2px solid var(--sunny-amber);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .shutter-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Polaroid Printout Stage */
+    .polaroid-stage {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      padding: 12px 6px 24px;
+    }
+
+    .camera-slot {
+      width: min(100%, 430px);
+      height: 18px;
+      background: var(--ink);
+      border-radius: 999px;
+      box-shadow: 0 4px 0 rgba(25, 24, 43, 0.25);
+      z-index: 3;
+    }
+
+    .polaroid-card {
+      width: min(100%, 400px);
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      box-shadow: 10px 12px 0 var(--ink);
+      border-radius: 10px;
+      padding: 16px 16px 22px;
+      transform: translateY(-105%) rotate(0deg);
+      opacity: 0;
+      z-index: 2;
+    }
+
+    .polaroid-card.slide-out {
+      animation: polaroidSlideOut 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes polaroidSlideOut {
+      0% { opacity: 0.3; transform: translateY(-92%) rotate(0deg); }
+      35% { opacity: 1; transform: translateY(-42%) rotate(-1.5deg); }
+      75% { opacity: 1; transform: translateY(-6%) rotate(1.8deg); }
+      100% { opacity: 1; transform: translateY(0%) rotate(-1.2deg); }
+    }
+
+    .polaroid-photo-area {
+      background: linear-gradient(135deg, #D1FAE5 0%, #FEF3C7 52%, #DBEAFE 100%);
+      border: 2.5px solid var(--ink);
+      border-radius: 6px;
+      padding: 16px 14px;
+    }
+
+    .polaroid-head {
+      text-align: center;
+      border-bottom: 2px dashed var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .polaroid-head .mini-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--sunny-amber);
+      border: 1.5px solid var(--ink);
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .polaroid-head h3 { font-size: 1.25rem; }
+
+    .stop-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(25, 24, 43, 0.14);
+      font-size: 0.9rem;
+    }
+
+    .stop-row:last-child { border-bottom: none; }
+
+    .stop-label {
+      font-weight: 800;
+      color: var(--ink-soft);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .stop-val {
+      font-weight: 700;
+      text-align: right;
+      color: var(--ink);
+    }
+
+    .polaroid-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.65rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--ink);
+      margin-top: 14px;
+      line-height: 1.1;
+    }
+
+    .share-panel {
+      width: min(100%, 460px);
+      margin-top: 16px;
+      background: var(--card-white);
+      border: var(--border-thick);
+      box-shadow: var(--shadow-hard);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .share-tip {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .share-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      width: 11px;
+      height: 11px;
+      border: 1.5px solid var(--ink);
+      z-index: 998;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0.9;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="flash-overlay" id="flashOverlay"></div>
+  <div class="shutter-toast" id="shutterToast">📸 SNAP! Dino Polaroid printing...</div>
+
+  <div class="app-shell">
+    <!-- Compass HUD -->
+    <header class="hud-bar">
+      <div class="hud-brand">
+        <span>🧭 RIAN'S 29TH DINO COMPASS</span>
+        <span class="hud-pill">LVL 29</span>
+      </div>
+      <div class="hud-steps" aria-label="Date Progress">
+        <span class="step-dot active" id="dot-1"></span>
+        <span class="step-dot" id="dot-2"></span>
+        <span class="step-dot" id="dot-3"></span>
+        <span class="step-dot" id="dot-4"></span>
+        <span class="step-dot" id="dot-5"></span>
+        <span class="step-dot" id="dot-6"></span>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: HERO -->
+    <section class="screen active" id="screen-1">
+      <div class="hero-card">
+        <div class="hero-stickers">
+          <span class="badge badge-mint">🦕 29th Birthday Edition</span>
+          <span class="badge badge-amber">🧭 Taste Compass</span>
+          <span class="badge badge-pink">📸 Polaroid Finale</span>
+        </div>
+        <h1>RIAN’S 29TH DINO TASTE COMPASS</h1>
+        <p class="lead">
+          Welcome to your 29th birthday compass, Rian! I’ve planned the core moments—now follow your mood, explore the spots, and lock in your favorites for the day.
+        </p>
+
+        <div class="compass-dial-preview">
+          <span class="dial-chip">🎬 Movie Date</span>
+          <span class="dial-chip">📸 Photobooth</span>
+          <span class="dial-chip">🍽️ Lunch</span>
+          <span class="dial-chip">🍨 Dessert</span>
+          <span class="dial-chip">☕ Coffee</span>
+        </div>
+
+        <div class="cta-row">
+          <button class="btn btn-coral" onclick="goToScreen(2)">
+            🧭 OPEN TODAY'S COMPASS
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: 5-STOP ITINERARY -->
+    <section class="screen" id="screen-2">
+      <div class="section-card">
+        <span class="badge badge-amber">🗺️ The Day's Route</span>
+        <h2>5 Stops for Rian’s 29th</h2>
+        <p class="lead">
+          Stops 1 &amp; 2 are already set by me (tap to read a quick note). Stops 3–5 are yours to curate!
+        </p>
+      </div>
+
+      <div class="stop-list">
+        <div class="stop-card" onclick="toggleDrawer('note-1')">
+          <div class="stop-left">
+            <div class="stop-icon" style="background: var(--sunny-amber);">🎬</div>
+            <div>
+              <h3>Movie Date</h3>
+              <p class="spot-desc" style="margin-top: 2px;">Tap for planner note</p>
+              <div class="note-drawer" id="note-1">🍿 Seats &amp; screen time sorted—just bring your best movie mood!</div>
+            </div>
+          </div>
+          <span class="badge badge-coral">Set By Me</span>
+        </div>
+
+        <div class="stop-card" onclick="toggleDrawer('note-2')">
+          <div class="stop-left">
+            <div class="stop-icon" style="background: var(--berry-pink);">📸</div>
+            <div>
+              <h3>Photobooth</h3>
+              <p class="spot-desc" style="margin-top: 2px;">Tap for planner note</p>
+              <div class="note-drawer" id="note-2">🦖 Capturing 29th birthday memories—bring your sharpest pose!</div>
+            </div>
+          </div>
+          <span class="badge badge-coral">Set By Me</span>
+        </div>
+
+        <div class="stop-card" onclick="goToScreen(3)">
+          <div class="stop-left">
+            <div class="stop-icon" style="background: var(--dino-mint); color: #fff;">🍽️</div>
+            <div>
+              <h3>Lunch</h3>
+              <p class="spot-desc" style="margin-top: 2px;">5 curated spots • Filter by mood &amp; pick 1</p>
+            </div>
+          </div>
+          <span class="badge badge-sky">Your Pick</span>
+        </div>
+
+        <div class="stop-card" onclick="goToScreen(4)">
+          <div class="stop-left">
+            <div class="stop-icon" style="background: var(--sky-blue); color: #fff;">🍨</div>
+            <div>
+              <h3>Dessert</h3>
+              <p class="spot-desc" style="margin-top: 2px;">5 sweet spots • Filter by mood &amp; pick 1</p>
+            </div>
+          </div>
+          <span class="badge badge-sky">Your Pick</span>
+        </div>
+
+        <div class="stop-card" onclick="goToScreen(5)">
+          <div class="stop-left">
+            <div class="stop-icon" style="background: var(--lilac-pop); color: #fff;">☕</div>
+            <div>
+              <h3>Coffee</h3>
+              <p class="spot-desc" style="margin-top: 2px;">5 cafe stops • Filter by mood &amp; pick 1</p>
+            </div>
+          </div>
+          <span class="badge badge-sky">Your Pick</span>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <button class="btn btn-ghost btn-sm" onclick="goToScreen(1)">← Start</button>
+        <button class="btn btn-coral" onclick="goToScreen(3)">CHOOSE LUNCH →</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: LUNCH -->
+    <section class="screen" id="screen-3">
+      <div class="section-card">
+        <span class="badge badge-mint">🍽️ Stop 3 • Lunch Compass</span>
+        <h2>Where Are We Having Lunch?</h2>
+        <p class="lead">Tap a mood filter to highlight matching vibes, check the menu or map if you like, and pick your favorite.</p>
+        <div class="mood-bar">
+          <div class="mood-chips" id="moods-lunch"></div>
+          <div class="selection-pill" id="selected-pill-lunch">Selected: None yet</div>
+        </div>
+      </div>
+
+      <div class="options-grid" id="grid-lunch"></div>
+
+      <div class="nav-footer">
+        <button class="btn btn-ghost btn-sm" onclick="goToScreen(2)">← 5 Stops</button>
+        <button class="btn btn-sky" id="next-btn-lunch" disabled onclick="goToScreen(4)">
+          NEXT: DESSERT →
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: DESSERT -->
+    <section class="screen" id="screen-4">
+      <div class="section-card">
+        <span class="badge badge-sky">🍨 Stop 4 • Dessert Compass</span>
+        <h2>What’s Our Sweet Treat?</h2>
+        <p class="lead">Filter by sweet mood or browse all 5 spots to pick your post-lunch treat.</p>
+        <div class="mood-bar">
+          <div class="mood-chips" id="moods-dessert"></div>
+          <div class="selection-pill" id="selected-pill-dessert">Selected: None yet</div>
+        </div>
+      </div>
+
+      <div class="options-grid" id="grid-dessert"></div>
+
+      <div class="nav-footer">
+        <button class="btn btn-ghost btn-sm" onclick="goToScreen(3)">← Back to Lunch</button>
+        <button class="btn btn-sky" id="next-btn-dessert" disabled onclick="goToScreen(5)">
+          NEXT: COFFEE →
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: COFFEE -->
+    <section class="screen" id="screen-5">
+      <div class="section-card">
+        <span class="badge badge-lilac">☕ Stop 5 • Coffee Compass</span>
+        <h2>How Should We Wind Down?</h2>
+        <p class="lead">Pick the coffee vibe that fits the end of our day, then print your 29th birthday Polaroid!</p>
+        <div class="mood-bar">
+          <div class="mood-chips" id="moods-coffee"></div>
+          <div class="selection-pill" id="selected-pill-coffee">Selected: None yet</div>
+        </div>
+      </div>
+
+      <div class="options-grid" id="grid-coffee"></div>
+
+      <div class="nav-footer">
+        <button class="btn btn-ghost btn-sm" onclick="goToScreen(4)">← Back to Dessert</button>
+        <button class="btn btn-coral" id="print-polaroid-btn" disabled onclick="triggerPolaroidFinale()">
+          📸 PRINT MY BIRTHDAY POLAROID!
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: POLAROID PRINTOUT & WHATSAPP SHARE -->
+    <section class="screen" id="screen-6">
+      <div class="section-card" style="text-align: center;">
+        <span class="badge badge-pink">✨ Flash Captured • Polaroid Out</span>
+        <h2>Rian’s 29th Birthday Snapshot</h2>
+        <p class="lead">Flash fired! Your birthday Polaroid is sliding out now.</p>
+      </div>
+
+      <div class="polaroid-stage">
+        <div class="camera-slot" aria-hidden="true"></div>
+        <article class="polaroid-card" id="polaroidCard">
+          <div class="polaroid-photo-area">
+            <div class="polaroid-head">
+              <span class="mini-tag">Dino Taste Compass • 29</span>
+              <h3>Rian’s Birthday Date Pass</h3>
+            </div>
+            <div class="stop-row">
+              <span class="stop-label">1. Movie Date</span>
+              <span class="stop-val">Set By Me 🎬</span>
+            </div>
+            <div class="stop-row">
+              <span class="stop-label">2. Photobooth</span>
+              <span class="stop-val">Set By Me 📸</span>
+            </div>
+            <div class="stop-row">
+              <span class="stop-label">3. Lunch</span>
+              <span class="stop-val" id="summary-lunch">-</span>
+            </div>
+            <div class="stop-row">
+              <span class="stop-label">4. Dessert</span>
+              <span class="stop-val" id="summary-dessert">-</span>
+            </div>
+            <div class="stop-row">
+              <span class="stop-label">5. Coffee</span>
+              <span class="stop-val" id="summary-coffee">-</span>
+            </div>
+          </div>
+          <div class="polaroid-caption">Rian’s 29th Birthday — ROAR-Approved!</div>
+        </article>
+
+        <div class="share-panel">
+          <p class="share-tip">
+            📱 Take a quick screenshot of this Polaroid, then tap below to send your picks to WhatsApp!
+          </p>
+          <div class="share-actions">
+            <a class="btn btn-mint" id="whatsappShareLink" href="#" target="_blank" rel="noopener noreferrer">
+              💬 SEND TO WHATSAPP
+            </a>
+            <button class="btn btn-ghost btn-sm" onclick="replayQuest()">
+              🔄 Change My Picks
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Replace with your WhatsApp number in international format without '+' or spaces (e.g., "6281234567890")
+    const WHATSAPP_NUMBER = "6289657880884";
+
+    const MOODS = {
+      lunch: [
+        { id: "all", label: "🦕 All 5 Spots" },
+        { id: "heritage", label: "🏛️ Heritage & Peranakan" },
+        { id: "comfort", label: "🍲 Cozy & Filling" }
+      ],
+      dessert: [
+        { id: "all", label: "🦕 All 5 Spots" },
+        { id: "fresh-chewy", label: "🍡 Chewy & Refreshing" },
+        { id: "creamy-rich", label: "🍨 Creamy & Rich" }
+      ],
+      coffee: [
+        { id: "all", label: "🦕 All 5 Spots" },
+        { id: "cozy-chill", label: "🛋️ Cozy & Chill" },
+        { id: "playful-brew", label: "☕ Playful & Craft Brew" }
+      ]
+    };
+
+    const DATA = {
+      lunch: [
+        {
+          id: "remboelan",
+          name: "Remboelan",
+          desc: "Comforting Indonesian classics & rich traditional flavors.",
+          highlight: "Indonesian Classics",
+          mood: "heritage",
+          vibeTag: "Heritage Taste",
+          menu: "https://menu.remboelan.com/",
+          maps: "https://maps.app.goo.gl/i6RYKaYhD4oxv2Do9"
+        },
+        {
+          id: "pancious",
+          name: "Pancious",
+          desc: "Highlight: Delicious pasta dishes & crowd-pleasing comfort plates.",
+          highlight: "🍝 Pasta Highlight",
+          mood: "comfort",
+          vibeTag: "Pasta & Comfort",
+          menu: "https://www.pancious.com/menu/?menu=JAKARTA.pdf",
+          maps: "https://maps.app.goo.gl/3jmbgsKJERXB1tUp6"
+        },
+        {
+          id: "haraku-ramen",
+          name: "Haraku Ramen",
+          desc: "Warm, slurp-worthy Japanese ramen & comforting bowls.",
+          highlight: "🍜 Warm Ramen Bowls",
+          mood: "comfort",
+          vibeTag: "Warm & Savory",
+          menu: "https://heyzine.com/flip-book/0e556eb5fb.html#page/2",
+          maps: "https://maps.app.goo.gl/piJDibigXBgZcdoDA"
+        },
+        {
+          id: "baia-nonna",
+          name: "Baia Nonna",
+          desc: "Highlight: Authentic Malaysian & Singaporean Peranakan specialties.",
+          highlight: "🌏 Peranakan MY & SG",
+          mood: "heritage",
+          vibeTag: "Malaysian & Singaporean",
+          menu: "https://drive.google.com/drive/mobile/folders/1wgHdXmrylBIZVUjsIctKPwuBlSToTPCg?usp=sharing",
+          maps: "https://maps.app.goo.gl/dY2LjQErP6Hjie4B7"
+        },
+        {
+          id: "foodcourt-3a-gi",
+          name: "Foodcourt 3A Grand Indonesia",
+          desc: "Mix-and-match street & platter favorites (featuring The Halal Guys).",
+          highlight: "🥙 Halal Guys & Mix",
+          mood: "comfort",
+          vibeTag: "Easy & Varied",
+          menu: "https://www.instagram.com/thehalalguysid/",
+          maps: "https://www.google.com/maps/search/?api=1&query=Grand+Indonesia+West+Mall+3A"
+        }
+      ],
+      dessert: [
+        {
+          id: "acaii-tea",
+          name: "Acaii Tea",
+          desc: "Highlight: Chewy, refreshing QQ bowls & sweet treats.",
+          highlight: "🍡 QQ Bowls Highlight",
+          mood: "fresh-chewy",
+          vibeTag: "Chewy & Fresh",
+          menu: "https://acaiitea.com/collections",
+          maps: "https://maps.app.goo.gl/A1XQrcsrk3qhCV9U6"
+        },
+        {
+          id: "yoguchi",
+          name: "Yoguchi",
+          desc: "Creamy, tangy frozen treats & fun toppings.",
+          highlight: "🍨 Creamy & Tangy",
+          mood: "fresh-chewy",
+          vibeTag: "Light & Tangy",
+          menu: "",
+          maps: "https://maps.app.goo.gl/YoQ4hHYWdSYHeM1p8"
+        },
+        {
+          id: "dooboo-tofu-gelato",
+          name: "DooBoo Tofu Gelato",
+          desc: "Smooth, unique tofu gelato scoops for a lighter sweet bite.",
+          highlight: "🧊 Silky Tofu Gelato",
+          mood: "creamy-rich",
+          vibeTag: "Unique & Smooth",
+          menu: "",
+          maps: "https://maps.app.goo.gl/oeZdfsk6HukFXe9n6"
+        },
+        {
+          id: "uji-matcha",
+          name: "Uji Matcha",
+          desc: "Earthy, rich matcha sweets & green tea treats.",
+          highlight: "🍵 Matcha Treat",
+          mood: "creamy-rich",
+          vibeTag: "Earthy Matcha",
+          menu: "",
+          maps: "https://maps.app.goo.gl/nmf557SUAgJqG6eQ9"
+        },
+        {
+          id: "pipiltin-cocoa",
+          name: "Pipiltin Cocoa",
+          desc: "Highlight: Rich, velvety soft ice cream & artisanal cocoa.",
+          highlight: "🍫 Soft Ice Cream Highlight",
+          mood: "creamy-rich",
+          vibeTag: "Velvety Cocoa",
+          menu: "",
+          maps: "https://maps.app.goo.gl/FCiusSoUULvp48tq6"
+        }
+      ],
+      coffee: [
+        {
+          id: "bruu-by-haidudu",
+          name: "Bruu by Haidudu",
+          desc: "Playful, fun cafe vibes for an afternoon recharge.",
+          highlight: "✨ Playful Vibe",
+          mood: "playful-brew",
+          vibeTag: "Fun & Lively",
+          menu: "https://drive.google.com/file/d/175Xs4DYW1IbZ81_9QlXD0GfEIUF0b_Cw/view?usp=sharing",
+          maps: "https://maps.app.goo.gl/rRZdEedvjcxJ82CX6"
+        },
+        {
+          id: "fore-donut-panglima-polim",
+          name: "Fore Donut Panglima Polim",
+          desc: "Coffee & donuts to round out the birthday day.",
+          highlight: "🍩 Coffee & Donuts",
+          mood: "playful-brew",
+          vibeTag: "Sweet Pair",
+          menu: "https://www.foredonut.com/#menu",
+          maps: "https://maps.app.goo.gl/mGFFEkigDFuEnVzK7"
+        },
+        {
+          id: "etera-tebet",
+          name: "Etera Tebet",
+          desc: "Cozy hangout spot for coffee & relaxed conversation.",
+          highlight: "🛋️ Cozy Hangout",
+          mood: "cozy-chill",
+          vibeTag: "Warm & Relaxed",
+          menu: "https://drive.google.com/drive/folders/1QeDvdtxMY_5mkEoi1C72Uc44erQ55P95",
+          maps: "https://maps.app.goo.gl/kHptRjW1iGb8yNmE6"
+        },
+        {
+          id: "kurasu-kisaten",
+          name: "Kurasu Kisaten",
+          desc: "Clean, thoughtful brews & Japanese-inspired cafe charm.",
+          highlight: "☕ Kisaten Brews",
+          mood: "playful-brew",
+          vibeTag: "Craft Brew",
+          menu: "https://drive.google.com/file/d/1JB1P1f1l9bh4ezdw6IW7f3E0xjP-8pJv/view?usp=sharing",
+          maps: "https://maps.app.goo.gl/L99AXrdhSE6BZXiz5"
+        },
+        {
+          id: "kopi-labi",
+          name: "Kopi Labi",
+          desc: "Casual coffee stop to wind down the birthday run.",
+          highlight: "🌿 Chill Wind-Down",
+          mood: "cozy-chill",
+          vibeTag: "Easygoing",
+          menu: "https://www.instagram.com/kopilabi/",
+          maps: "https://maps.app.goo.gl/1B5JE6TEFq6UWeJh8"
+        }
+      ]
+    };
+
+    const state = {
+      currentScreen: 1,
+      activeMood: {
+        lunch: "all",
+        dessert: "all",
+        coffee: "all"
+      },
+      picks: {
+        lunch: null,
+        dessert: null,
+        coffee: null
+      }
+    };
+
+    function goToScreen(num) {
+      state.currentScreen = num;
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById(`screen-${num}`).classList.add("active");
+
+      for (let i = 1; i <= 6; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        dot.classList.remove("active", "done");
+        if (i < num) dot.classList.add("done");
+        if (i === num) dot.classList.add("active");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleDrawer(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("open");
+    }
+
+    function renderMoods(category) {
+      const container = document.getElementById(`moods-${category}`);
+      container.innerHTML = "";
+      MOODS[category].forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `mood-btn ${state.activeMood[category] === m.id ? "active" : ""}`;
+        btn.textContent = m.label;
+        btn.onclick = () => {
+          state.activeMood[category] = m.id;
+          renderMoods(category);
+          renderCategory(category);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderCategory(category) {
+      const grid = document.getElementById(`grid-${category}`);
+      grid.innerHTML = "";
+      const currentMood = state.activeMood[category];
+
+      DATA[category].forEach((item) => {
+        const isPicked = state.picks[category]?.id === item.id;
+        const matchesMood = currentMood === "all" || item.mood === currentMood;
+
+        const card = document.createElement("div");
+        card.className = [
+          "spot-card",
+          isPicked ? "selected" : "",
+          !matchesMood && !isPicked ? "mood-dimmed" : ""
+        ].filter(Boolean).join(" ");
+
+        card.innerHTML = `
+          <div>
+            <div class="spot-top">
+              <div class="spot-title">${item.name}</div>
+              <span class="dino-stamp">🦕 ROAR-Approved</span>
+            </div>
+            <p class="spot-desc">${item.desc}</p>
+            <div class="meta-tags">
+              <span class="highlight-chip">${item.highlight}</span>
+              <span class="vibe-chip">${item.vibeTag}</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="spot-links">
+              ${item.menu ? `<a class="mini-link" href="${item.menu}" target="_blank" rel="noopener noreferrer">📖 View Menu</a>` : ""}
+              <a class="mini-link" href="${item.maps}" target="_blank" rel="noopener noreferrer">📍 Google Maps</a>
+            </div>
+            <div class="spot-actions">
+              <button type="button" class="btn btn-sm ${isPicked ? "btn-mint" : "btn-sky"}" onclick="selectSpot('${category}', '${item.id}')">
+                ${isPicked ? "✓ Picked for Today" : "Choose This Spot"}
+              </button>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      updateSelectionPill(category);
+    }
+
+    function selectSpot(category, id) {
+      const found = DATA[category].find((d) => d.id === id);
+      if (!found) return;
+      state.picks[category] = found;
+      renderCategory(category);
+    }
+
+    function updateSelectionPill(category) {
+      const picked = state.picks[category];
+      const pill = document.getElementById(`selected-pill-${category}`);
+      pill.textContent = `Selected: ${picked ? picked.name : "None yet"}`;
+
+      if (category === "lunch") {
+        document.getElementById("next-btn-lunch").disabled = !picked;
+      } else if (category === "dessert") {
+        document.getElementById("next-btn-dessert").disabled = !picked;
+      } else if (category === "coffee") {
+        document.getElementById("print-polaroid-btn").disabled = !(
+          state.picks.lunch && state.picks.dessert && state.picks.coffee
+        );
+      }
+    }
+
+    function triggerPolaroidFinale() {
+      if (!state.picks.lunch || !state.picks.dessert || !state.picks.coffee) return;
+
+      document.getElementById("summary-lunch").textContent = state.picks.lunch.name;
+      document.getElementById("summary-dessert").textContent = state.picks.dessert.name;
+      document.getElementById("summary-coffee").textContent = state.picks.coffee.name;
+
+      const message = [
+        "🦕 Rian's 29th Birthday Date Picks!",
+        "1. Movie Date (Set By Me)",
+        "2. Photobooth (Set By Me)",
+        `3. Lunch: ${state.picks.lunch.name}`,
+        `4. Dessert: ${state.picks.dessert.name}`,
+        `5. Coffee: ${state.picks.coffee.name}`
+      ].join("\n");
+
+      const cleanNum = WHATSAPP_NUMBER.replace(/[^\d]/g, "");
+      const waUrl = `https://wa.me/${cleanNum}?text=${encodeURIComponent(message)}`;
+      document.getElementById("whatsappShareLink").href = waUrl;
+
+      goToScreen(6);
+
+      const polaroid = document.getElementById("polaroidCard");
+      polaroid.classList.remove("slide-out");
+      void polaroid.offsetWidth;
+
+      const flash = document.getElementById("flashOverlay");
+      const toast = document.getElementById("shutterToast");
+
+      flash.classList.remove("trigger");
+      void flash.offsetWidth;
+      flash.classList.add("trigger");
+
+      toast.classList.add("show");
+      spawnConfetti(36);
+
+      setTimeout(() => {
+        polaroid.classList.add("slide-out");
+      }, 460);
+
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    function spawnConfetti(count) {
+      const colors = ["#FFC107", "#FF5D6C", "#3B82F6", "#25C485", "#FF70B8"];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = `${1.8 + Math.random() * 1.6}s`;
+        piece.style.animationDelay = `${Math.random() * 0.45}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3800);
+      }
+    }
+
+    function replayQuest() {
+      state.picks = { lunch: null, dessert: null, coffee: null };
+      state.activeMood = { lunch: "all", dessert: "all", coffee: "all" };
+      ["lunch", "dessert", "coffee"].forEach((cat) => {
+        renderMoods(cat);
+        renderCategory(cat);
+      });
+      goToScreen(3);
+    }
+
+    ["lunch", "dessert", "coffee"].forEach((cat) => {
+      renderMoods(cat);
+      renderCategory(cat);
+    });
+  </script>
+</body>
+</html>
